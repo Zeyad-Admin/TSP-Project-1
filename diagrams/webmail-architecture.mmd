@@ -1,0 +1,49 @@
+graph TB
+    subgraph BROWSER["WEB BROWSER"]
+        USER_BROWSER["User Browser<br/>http://192.168.10.10/webmail<br/>http://192.168.10.20/webmail"]
+    end
+
+    subgraph WEB_SERVER["APACHE WEB SERVER - Port 80"]
+        HTTPD["Apache httpd<br/>Listens on Port 80"]
+        ALIAS["/webmail Alias<br/>Maps to /usr/share/squirrelmail"]
+        PHP["PHP Processor<br/>Executes SquirrelMail"]
+    end
+
+    subgraph SQUIRRELMAIL["SQUIRRELMAIL APPLICATION"]
+        LOGIN["Login Page<br/>Username + Password"]
+        INBOX["Inbox View<br/>Read Messages"]
+        COMPOSE["Compose Mail<br/>Send Messages"]
+        FOLDERS["Folder Management<br/>Inbox, Sent, Trash"]
+        CONFIG_SM["Config: config.php<br/>Domain, IMAP, SMTP Settings"]
+    end
+
+    subgraph BACKEND["BACKEND SERVICES"]
+        IMAP_CONN["Dovecot IMAP<br/>Port 143<br/>Read/Fetch Mail"]
+        SMTP_CONN["Postfix SMTP<br/>Port 25<br/>Send Mail"]
+        MAILDIR_STORE["Maildir Storage<br/>/home/user/Maildir/"]
+    end
+
+    USER_BROWSER --> |"HTTP Request"| HTTPD
+    HTTPD --> ALIAS
+    ALIAS --> PHP
+    PHP --> LOGIN
+    LOGIN --> INBOX
+    LOGIN --> COMPOSE
+    INBOX --> FOLDERS
+
+    INBOX --> |"Fetch via IMAP"| IMAP_CONN
+    COMPOSE --> |"Send via SMTP"| SMTP_CONN
+    IMAP_CONN --> MAILDIR_STORE
+    SMTP_CONN --> MAILDIR_STORE
+    CONFIG_SM --> IMAP_CONN
+    CONFIG_SM --> SMTP_CONN
+
+    classDef browser fill:#e599f7,stroke:#9c36b5,color:#fff,stroke-width:2px
+    classDef apache fill:#ff6b6b,stroke:#c92a2a,color:#fff,stroke-width:2px
+    classDef squirrel fill:#ffa94d,stroke:#d9480f,color:#fff,stroke-width:2px
+    classDef backend fill:#4dabf7,stroke:#1864ab,color:#fff,stroke-width:2px
+
+    class USER_BROWSER browser
+    class HTTPD,ALIAS,PHP apache
+    class LOGIN,INBOX,COMPOSE,FOLDERS,CONFIG_SM squirrel
+    class IMAP_CONN,SMTP_CONN,MAILDIR_STORE backend

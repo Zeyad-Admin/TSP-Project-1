@@ -1,0 +1,51 @@
+graph TB
+    subgraph HOST["WINDOWS HOST MACHINE"]
+        VBOX["VirtualBox Hypervisor"]
+
+        subgraph VM1["VM 1: pfSense Router"]
+            VM1_OS["FreeBSD-based<br/>pfSense 2.7"]
+            VM1_RAM["RAM: 1024 MB"]
+            VM1_DISK["Disk: 8 GB"]
+            VM1_NIC1["NIC 1: Bridged<br/>WAN - School Network"]
+            VM1_NIC2["NIC 2: Internal<br/>LAN - 192.168.10.1"]
+        end
+
+        subgraph VM2["VM 2: Mail Server 1"]
+            VM2_OS["CentOS 7 x86_64<br/>Server with GUI"]
+            VM2_RAM["RAM: 2048 MB"]
+            VM2_DISK["Disk: 20 GB"]
+            VM2_NIC["NIC: Internal Network<br/>192.168.10.10"]
+            VM2_SERVICES["Services:<br/>Postfix + Dovecot<br/>Apache + SquirrelMail"]
+        end
+
+        subgraph VM3["VM 3: Mail Server 2"]
+            VM3_OS["CentOS 7 x86_64<br/>Server with GUI"]
+            VM3_RAM["RAM: 2048 MB"]
+            VM3_DISK["Disk: 20 GB"]
+            VM3_NIC["NIC: Internal Network<br/>192.168.10.20"]
+            VM3_SERVICES["Services:<br/>Postfix + Dovecot<br/>Apache + SquirrelMail"]
+        end
+
+        subgraph NETWORK["VirtualBox Internal Network"]
+            INT_NET["intnet<br/>192.168.10.0/24<br/>DHCP: Disabled in VBox"]
+        end
+    end
+
+    VBOX --> VM1
+    VBOX --> VM2
+    VBOX --> VM3
+    VM1_NIC2 --> INT_NET
+    VM2_NIC --> INT_NET
+    VM3_NIC --> INT_NET
+
+    classDef host fill:#868e96,stroke:#495057,color:#fff,stroke-width:2px
+    classDef pfsense fill:#ffa94d,stroke:#d9480f,color:#fff,stroke-width:2px
+    classDef centos1 fill:#69db7c,stroke:#2b8a3e,color:#fff,stroke-width:2px
+    classDef centos2 fill:#4dabf7,stroke:#1864ab,color:#fff,stroke-width:2px
+    classDef network fill:#fcc419,stroke:#e67700,color:#333,stroke-width:2px
+
+    class VBOX host
+    class VM1_OS,VM1_RAM,VM1_DISK,VM1_NIC1,VM1_NIC2 pfsense
+    class VM2_OS,VM2_RAM,VM2_DISK,VM2_NIC,VM2_SERVICES centos1
+    class VM3_OS,VM3_RAM,VM3_DISK,VM3_NIC,VM3_SERVICES centos2
+    class INT_NET network

@@ -34,6 +34,10 @@
 
 ![Mail Flow Diagram](screenshots/mail-flow.png)
 
+### VirtualBox VM Layout
+
+![VirtualBox Layout](screenshots/virtualbox-layout.png)
+
 ### Network Addressing
 
 | Device | Hostname | IP Address | Role |
@@ -101,6 +105,10 @@ local-data: "bravo.tsp. IN MX 10 mail.bravo.tsp."
 ```
 
 **Apply changes and reboot pfSense.**
+
+### pfSense Services Overview
+
+![pfSense Services](screenshots/pfsense-services.png)
 
 ### Step 4: Install CentOS (Mail Server 1)
 
@@ -277,6 +285,10 @@ ls /home/testuser2/Maildir/new/
 cat /home/testuser2/Maildir/new/*
 ```
 
+### Postfix Internal Architecture
+
+![Postfix Architecture](screenshots/postfix-architecture.png)
+
 ### Postfix Management Commands
 
 ```bash
@@ -367,6 +379,10 @@ RETR 1
 QUIT
 ```
 
+### Dovecot POP/IMAP Architecture
+
+![Dovecot POP/IMAP](screenshots/dovecot-pop-imap.png)
+
 ### Step 6: Configure Mail Client (MUA)
 
 Configure Thunderbird or another mail client:
@@ -445,6 +461,10 @@ Restart Apache:
 ```bash
 systemctl restart httpd
 ```
+
+### Webmail Architecture
+
+![Webmail Architecture](screenshots/webmail-architecture.png)
 
 ### Step 5: Access Webmail
 

@@ -1,0 +1,60 @@
+graph TB
+    subgraph PFSENSE["pfSense Router - gateway.tsp - 192.168.10.1"]
+        subgraph WAN_SIDE["WAN Interface - em0"]
+            WAN_IP["DHCP from School Network"]
+            NAT["NAT Translation<br/>Internal to External"]
+        end
+
+        subgraph SERVICES["pfSense Services"]
+            DHCP["DHCP Server<br/>Range: 192.168.10.100-200<br/>Gateway: 192.168.10.1<br/>DNS: 192.168.10.1"]
+            DNS_RESOLVER["DNS Resolver - Unbound<br/>Register DHCP Leases<br/>Forward External Queries"]
+            FIREWALL["Firewall Rules<br/>LAN: Allow All Outbound<br/>WAN: Block Inbound"]
+        end
+
+        subgraph MX_RECORDS["DNS Custom Options - MX Records"]
+            MX1["alpha.tsp IN MX 10<br/>mail.alpha.tsp"]
+            MX2["bravo.tsp IN MX 10<br/>mail.bravo.tsp"]
+        end
+
+        subgraph LAN_SIDE["LAN Interface - em1"]
+            LAN_IP["Static: 192.168.10.1/24"]
+        end
+    end
+
+    subgraph CLIENTS["LAN Clients"]
+        SERVER1["mail.alpha.tsp<br/>192.168.10.10"]
+        SERVER2["mail.bravo.tsp<br/>192.168.10.20"]
+    end
+
+    subgraph EXTERNAL["External"]
+        INTERNET["Internet<br/>google.ca"]
+        SCHOOL["School Network"]
+    end
+
+    INTERNET --> SCHOOL
+    SCHOOL --> WAN_IP
+    WAN_IP --> NAT
+    NAT --> FIREWALL
+    FIREWALL --> LAN_IP
+    LAN_IP --> SERVER1
+    LAN_IP --> SERVER2
+    DHCP --> SERVER1
+    DHCP --> SERVER2
+    DNS_RESOLVER --> MX1
+    DNS_RESOLVER --> MX2
+    SERVER1 --> DNS_RESOLVER
+    SERVER2 --> DNS_RESOLVER
+
+    classDef wan fill:#ff6b6b,stroke:#c92a2a,color:#fff,stroke-width:2px
+    classDef service fill:#ffa94d,stroke:#d9480f,color:#fff,stroke-width:2px
+    classDef mx fill:#fcc419,stroke:#e67700,color:#333,stroke-width:2px
+    classDef lan fill:#69db7c,stroke:#2b8a3e,color:#fff,stroke-width:2px
+    classDef client fill:#4dabf7,stroke:#1864ab,color:#fff,stroke-width:2px
+    classDef ext fill:#868e96,stroke:#495057,color:#fff,stroke-width:2px
+
+    class WAN_IP,NAT wan
+    class DHCP,DNS_RESOLVER,FIREWALL service
+    class MX1,MX2 mx
+    class LAN_IP lan
+    class SERVER1,SERVER2 client
+    class INTERNET,SCHOOL ext
