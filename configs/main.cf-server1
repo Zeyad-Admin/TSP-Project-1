@@ -1,0 +1,43 @@
+# =============================================================
+# Postfix Main Configuration - Mail Server 1 (mail.alpha.tsp)
+# Location: /etc/postfix/main.cf
+# =============================================================
+
+# HOSTNAME & DOMAIN
+myhostname = mail.alpha.tsp
+mydomain = alpha.tsp
+myorigin = $mydomain
+
+# NETWORK INTERFACES
+# Listen on all interfaces
+inet_interfaces = all
+inet_protocols = ipv4
+
+# DESTINATION
+# Accept mail for these domains
+mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain
+
+# TRUSTED NETWORKS
+# Allow relay from local network
+mynetworks = 192.168.10.0/24, 127.0.0.0/8
+
+# MAILBOX DELIVERY
+# Deliver to Maildir format in user's home directory
+home_mailbox = Maildir/
+
+# RELAY
+# Do not relay mail for other domains (prevent open relay)
+relay_domains =
+
+# SMTP BANNER
+smtpd_banner = $myhostname ESMTP
+
+# ALIAS MAPS
+alias_maps = hash:/etc/aliases
+alias_database = hash:/etc/aliases
+
+# QUEUE DIRECTORY
+queue_directory = /var/spool/postfix
+
+# MAIL OWNER
+mail_owner = postfix

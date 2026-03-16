@@ -1,0 +1,36 @@
+graph LR
+    subgraph SENDER["SENDER - mail.alpha.tsp"]
+        USER_A["User: testuser1"]
+        MUA_A["Mail Client<br/>or SquirrelMail"]
+        POSTFIX_A["Postfix MTA<br/>Port 25"]
+    end
+
+    subgraph DNS_LOOKUP["DNS RESOLUTION"]
+        PFSENSE_DNS["pfSense DNS Resolver<br/>MX Record Lookup"]
+    end
+
+    subgraph RECEIVER["RECEIVER - mail.bravo.tsp"]
+        POSTFIX_B["Postfix MTA<br/>Port 25"]
+        DOVECOT_B["Dovecot<br/>IMAP/POP3"]
+        MAILDIR_B["Maildir<br/>/home/testuser2/Maildir/"]
+        MUA_B["Mail Client<br/>or SquirrelMail"]
+        USER_B["User: testuser2"]
+    end
+
+    USER_A --> MUA_A
+    MUA_A --> |"1. Compose & Send"| POSTFIX_A
+    POSTFIX_A --> |"2. Query MX Record"| PFSENSE_DNS
+    PFSENSE_DNS --> |"3. Return MX: mail.bravo.tsp"| POSTFIX_A
+    POSTFIX_A --> |"4. SMTP Delivery<br/>Port 25"| POSTFIX_B
+    POSTFIX_B --> |"5. Local Delivery"| MAILDIR_B
+    MAILDIR_B --> |"6. Retrieve via<br/>IMAP/POP3"| DOVECOT_B
+    DOVECOT_B --> |"7. Fetch Mail"| MUA_B
+    MUA_B --> USER_B
+
+    classDef sender fill:#69db7c,stroke:#2b8a3e,color:#fff,stroke-width:2px
+    classDef dns fill:#ffa94d,stroke:#d9480f,color:#fff,stroke-width:2px
+    classDef receiver fill:#4dabf7,stroke:#1864ab,color:#fff,stroke-width:2px
+
+    class USER_A,MUA_A,POSTFIX_A sender
+    class PFSENSE_DNS dns
+    class POSTFIX_B,DOVECOT_B,MAILDIR_B,MUA_B,USER_B receiver

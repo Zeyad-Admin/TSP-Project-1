@@ -1,0 +1,58 @@
+graph TB
+    subgraph EXTERNAL["EXTERNAL NETWORK"]
+        INTERNET["Internet<br/>google.ca"]
+        SCHOOL_NET["School Network<br/>NAT Bridge"]
+    end
+
+    subgraph PFSENSE["pfSense Router/Gateway<br/>NAT / DHCP / DNS Resolver"]
+        WAN["WAN Interface<br/>DHCP from School"]
+        LAN["LAN Interface<br/>192.168.10.1/24"]
+        DHCP_SVC["DHCP Server<br/>Range: 192.168.10.100-200"]
+        DNS_SVC["DNS Resolver<br/>MX Records Configured"]
+    end
+
+    subgraph INTERNAL_NET["INTERNAL NETWORK - 192.168.10.0/24"]
+        subgraph MAIL_SERVER_1["Mail Server 1 - CentOS"]
+            MS1_IP["IP: 192.168.10.10<br/>Hostname: mail.alpha.tsp"]
+            POSTFIX1["Postfix SMTP<br/>Port 25"]
+            DOVECOT1["Dovecot<br/>IMAP: 143 / POP3: 110"]
+            APACHE1["Apache HTTP<br/>Port 80"]
+            SQUIRREL1["SquirrelMail<br/>Webmail Client"]
+        end
+
+        subgraph MAIL_SERVER_2["Mail Server 2 - CentOS"]
+            MS2_IP["IP: 192.168.10.20<br/>Hostname: mail.bravo.tsp"]
+            POSTFIX2["Postfix SMTP<br/>Port 25"]
+            DOVECOT2["Dovecot<br/>IMAP: 143 / POP3: 110"]
+            APACHE2["Apache HTTP<br/>Port 80"]
+            SQUIRREL2["SquirrelMail<br/>Webmail Client"]
+        end
+    end
+
+    INTERNET --> SCHOOL_NET
+    SCHOOL_NET --> WAN
+    WAN --> LAN
+    LAN --> DHCP_SVC
+    LAN --> DNS_SVC
+    LAN --> MS1_IP
+    LAN --> MS2_IP
+
+    POSTFIX1 <--> |"SMTP Relay<br/>Port 25"| POSTFIX2
+    MS1_IP --> POSTFIX1
+    MS1_IP --> DOVECOT1
+    MS1_IP --> APACHE1
+    APACHE1 --> SQUIRREL1
+    MS2_IP --> POSTFIX2
+    MS2_IP --> DOVECOT2
+    MS2_IP --> APACHE2
+    APACHE2 --> SQUIRREL2
+
+    classDef external fill:#ff6b6b,stroke:#c92a2a,color:#fff,stroke-width:2px
+    classDef pfsense fill:#ffa94d,stroke:#d9480f,color:#fff,stroke-width:3px
+    classDef server1 fill:#69db7c,stroke:#2b8a3e,color:#fff,stroke-width:2px
+    classDef server2 fill:#4dabf7,stroke:#1864ab,color:#fff,stroke-width:2px
+
+    class INTERNET,SCHOOL_NET external
+    class WAN,LAN,DHCP_SVC,DNS_SVC pfsense
+    class MS1_IP,POSTFIX1,DOVECOT1,APACHE1,SQUIRREL1 server1
+    class MS2_IP,POSTFIX2,DOVECOT2,APACHE2,SQUIRREL2 server2

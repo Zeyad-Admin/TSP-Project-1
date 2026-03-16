@@ -1,0 +1,17 @@
+# =============================================================
+# pfSense DNS Resolver - Custom Options
+# Location: Services > DNS Resolver > General Settings > Display Custom Options
+# =============================================================
+
+# MX Records for local mail domains
+# These tell the DNS resolver which mail server handles mail for each domain
+
+# MX record for alpha.tsp - points to mail.alpha.tsp
+local-data: "alpha.tsp. IN MX 10 mail.alpha.tsp."
+
+# MX record for bravo.tsp - points to mail.bravo.tsp
+local-data: "bravo.tsp. IN MX 10 mail.bravo.tsp."
+
+# A records for mail servers (if not auto-registered via DHCP)
+# local-data: "mail.alpha.tsp. IN A 192.168.10.10"
+# local-data: "mail.bravo.tsp. IN A 192.168.10.20"
